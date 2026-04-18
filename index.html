@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SBTI 测试</title>
+<title>SBTI 人格测试</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 body{margin:0;padding:16px;background:#f7f8fa;color:#222}
@@ -34,22 +34,22 @@ body{margin:0;padding:16px;background:#f7f8fa;color:#222}
     <button class="option" onclick="ans(0)">A 不认同</button>
     <button class="option" onclick="ans(1)">B 中立</button>
     <button class="option" onclick="ans(2)">C 认同</button>
-    <div class="tip">本测试仅供娱乐，非专业心理评估</div>
+    <div class="tip">本测试纯属娱乐，非专业心理评估</div>
   </div>
 
   <div id="result" class="result">
-    <h2>你的 SBTI 人格：<span id="type">DEAD</span></h2>
-    <p id="brief">无欲无求、看透一切的躺平状态。</p>
+    <h2>你的 SBTI 人格：<span id="type" style="font-size:22px; font-weight:bold;">DEAD</span></h2>
+    <p id="brief" style="font-size:16px; color:#555;">人格描述会显示在这里</p>
     <hr style="margin:20px 0;border:none;border-top:1px solid #eee">
-    <h3>📊 15 维度完整解读</h3>
+    <h3>📊 维度指数</h3>
     <div id="dimResults"></div>
-    <p style="margin-top:24px;font-size:12px;color:#999">SBTI 纯属娱乐，非专业心理评估</p>
+    <p style="margin-top:24px;font-size:12px;color:#999">SBTI 仅供娱乐</p>
   </div>
 </div>
 
 <script>
 // ======================
-// SBTI 官方 31 题完整版
+// SBTI.dev 原版完整31题
 // ======================
 const questions = [
   {title:"第 1 / 31 题",dim:"社交模型 So3 表达与真实度",q:"我在不同人面前会表现出不一样的自己",opts:["不认同","中立","认同"]},
@@ -85,108 +85,119 @@ const questions = [
   {title:"第 31 / 31 题",dim:"自尊 S1 自我价值",q:"我不够好，周围的人都比我优秀",opts:["确实","有时","不是"]}
 ];
 
-// 官方饮酒触发
+// 饮酒触发
 const drunkCheck = idx => idx === 4 && answers[4] === 2;
 
-// ======================
-// 15 维度计分映射（官方）
-// ======================
+// 维度计算
 const dimMap = [
-  {key:"so",name:"社交模型",qidx:[0],rev:false},
-  {key:"e",name:"情感依恋",qidx:[1],rev:true},
-  {key:"ne",name:"感知活跃度",qidx:[2],rev:false},
-  {key:"st",name:"抗压韧性",qidx:[3],rev:false},
-  {key:"im",name:"冲动控制",qidx:[4],rev:false},
-  {key:"em",name:"情绪稳定性",qidx:[5],rev:true},
-  {key:"rl",name:"规则遵守",qidx:[6],rev:false},
-  {key:"tr",name:"人际信任",qidx:[7],rev:false},
-  {key:"in",name:"独立倾向",qidx:[8],rev:false},
-  {key:"ex",name:"表达欲",qidx:[9],rev:false},
-  {key:"sy",name:"共情能力",qidx:[12],rev:false},
-  {key:"op",name:"乐观程度",qidx:[21],rev:false},
-  {key:"ln",name:"孤独耐受",qidx:[22],rev:false},
-  {key:"pa",name:"生活热情",qidx:[27],rev:false},
-  {key:"sn",name:"敏感程度",qidx:[20],rev:false}
+  {key:"so",name:"社交指数",qidx:[0],rev:false},
+  {key:"e",name:"依恋指数",qidx:[1],rev:true},
+  {key:"ne",name:"感知指数",qidx:[2],rev:false},
+  {key:"st",name:"抗压指数",qidx:[3],rev:false},
+  {key:"im",name:"冲动指数",qidx:[4],rev:false},
+  {key:"em",name:"情绪指数",qidx:[5],rev:true},
+  {key:"rl",name:"规则指数",qidx:[6],rev:false},
+  {key:"tr",name:"信任指数",qidx:[7],rev:false},
+  {key:"in",name:"独立指数",qidx:[8],rev:false},
+  {key:"ex",name:"表达指数",qidx:[9],rev:false},
+  {key:"sy",name:"共情指数",qidx:[12],rev:false},
+  {key:"op",name:"乐观指数",qidx:[21],rev:false},
+  {key:"ln",name:"独处指数",qidx:[22],rev:false},
+  {key:"pa",name:"热情指数",qidx:[27],rev:false},
+  {key:"sn",name:"敏感指数",qidx:[20],rev:false}
 ];
 
-// 维度描述库
 const dimTexts = {
-  so:["直白真实","平衡社交","擅长伪装"],
-  e:["焦虑依恋","安全适中","极度安全"],
-  ne:["低感知","中等好奇","高度好奇"],
-  st:["脆弱易崩","普通韧性","钢铁意志"],
-  im:["极度理性","偶尔冲动","冲动狂魔"],
-  em:["情绪平稳","正常波动","极易破防"],
-  rl:["讨厌规矩","遵守平衡","规则狂魔"],
-  tr:["不信任他人","中等信任","无条件信任"],
-  in:["依赖他人","独立平衡","绝对独立"],
-  ex:["沉默寡言","正常表达","社交话痨"],
-  sy:["冷漠无情","正常共情","超级共情"],
-  op:["极度悲观","中性乐观","盲目乐观"],
-  ln:["害怕独处","正常独处","享受孤独"],
-  pa:["毫无热情","普通热情","燃烧生命"],
-  sn:["神经大条","正常敏感","玻璃心"]
+  so:["0 直白真实","1 正常社交","2 伪装达人"],
+  e:["0 焦虑粘人","1 安全适中","2 极度独立"],
+  ne:["0 麻木迟钝","1 正常好奇","2 极度敏感"],
+  st:["0 一碰就碎","1 普通韧性","2 钢铁心脏"],
+  im:["0 理性怪物","1 偶尔上头","2 冲动疯子"],
+  em:["0 情绪稳定","1 正常波动","2 极易破防"],
+  rl:["0 无视规则","1 遵守平衡","2 规矩狂魔"],
+  tr:["0 谁都不信","1 半信半疑","2 纯良天使"],
+  in:["0 重度依赖","1 平衡独立","2 独行猛兽"],
+  ex:["0 沉默哑巴","1 正常表达","2 社交喇叭"],
+  sy:["0 冷漠无情","1 正常共情","2 共情圣母"],
+  op:["0 彻底悲观","1 偶尔乐观","2 盲目乐观"],
+  ln:["0 害怕孤单","1 正常独处","2 独居狂喜"],
+  pa:["0 毫无生气","1 偶尔有劲","2 燃烧生命"],
+  sn:["0 神经大条","1 正常敏感","2 玻璃心"]
 };
 
-// 人格类型判定
-const getType = (d) => {
-  if(d.im===2)return "🍺 酒鬼型";
-  if(d.sn===2&&d.em===2)return "💔 玻璃心型";
-  if(d.in===2&&d.ln===2)return "🧊 孤岛型";
-  if(d.pa===0&&d.op===0)return "💀 躺平型";
-  if(d.tr===2&&d.sy===2)return "🕊️ 天使型";
-  if(d.rl===2&&d.st===2)return "⚙️ 机器型";
-  return "🌟 普通人类";
-};
-
-let cur=0, answers=[];
-const bar=document.getElementById("bar");
-const title=document.getElementById("title");
-const dim=document.getElementById("dim");
-const q=document.getElementById("q");
-const opts=document.querySelectorAll(".option");
-
-function render(){
-  const item=questions[cur];
-  title.innerText=item.title;
-  dim.innerText=item.dim;
-  q.innerText=item.q;
-  opts[0].innerText="A "+item.opts[0];
-  opts[1].innerText="B "+item.opts[1];
-  opts[2].innerText="C "+item.opts[2];
-  bar.style.width=(cur/questions.length*100).toFixed(1)+"%";
+// 恶搞人格体系
+function getType(d) {
+  if (d.im === 2 && d.sn === 2 && d.em === 2) {
+    return { code: "FUCK", desc: "暴躁敏感易碎人格，一点就炸，一碰就哭" };
+  }
+  if (d.pa === 0 && d.op === 0 && d.ln === 2) {
+    return { code: "DEAD", desc: "灵魂已死，无欲无求，彻底躺平型人格" };
+  }
+  if (d.tr === 2 && d.sy === 2 && d.rl === 2) {
+    return { code: "GOD", desc: "圣人型人格，善良守序，宽容又坚强" };
+  }
+  if (d.in === 2 && d.ln === 2 && d.ex === 0) {
+    return { code: "LONE", desc: "孤岛型人格，不需要任何人，自己活成世界" };
+  }
+  if (d.im === 2) {
+    return { code: "DRUNK", desc: "酒鬼型人格，做事全凭心情，从不后悔" };
+  }
+  if (d.sn === 2 && d.em === 2) {
+    return { code: "GLASS", desc: "玻璃心人格，敏感到不行，很容易受伤" };
+  }
+  if (d.rl === 2 && d.st === 2) {
+    return { code: "ROBOT", desc: "机器人格，没有感情，只有效率和规则" };
+  }
+  return { code: "NORMAL", desc: "普通人类，没啥大病，正常过日子" };
 }
 
-function ans(sel){
+let cur = 0, answers = [];
+const bar = document.getElementById("bar");
+const title = document.getElementById("title");
+const dim = document.getElementById("dim");
+const q = document.getElementById("q");
+const opts = document.querySelectorAll(".option");
+
+function render() {
+  const item = questions[cur];
+  title.innerText = item.title;
+  dim.innerText = item.dim;
+  q.innerText = item.q;
+  opts[0].innerText = "A " + item.opts[0];
+  opts[1].innerText = "B " + item.opts[1];
+  opts[2].innerText = "C " + item.opts[2];
+  bar.style.width = (cur / questions.length * 100).toFixed(1) + "%";
+}
+
+function ans(sel) {
   answers.push(sel);
-  if(drunkCheck(cur))alert("🍺 检测到高冲动倾向，已记录饮酒人格分支");
+  if (drunkCheck(cur)) alert("🍺 检测到超高冲动，自动判定酒鬼倾向");
   cur++;
-  if(cur>=questions.length){showResult();return;}
+  if (cur >= questions.length) { showResult(); return; }
   render();
 }
 
-function showResult(){
-  // 计算维度分数
+function showResult() {
   const dimScores = {};
-  dimMap.forEach(({key,qidx,rev})=>{
-    let sum=qidx.reduce((s,i)=>s+answers[i],0);
-    if(rev)sum=2*qidx.length-sum;
-    dimScores[key]=Math.min(2,Math.max(0,Math.round(sum/qidx.length)));
+  dimMap.forEach(({ key, qidx, rev }) => {
+    let sum = qidx.reduce((s, i) => s + answers[i], 0);
+    if (rev) sum = 2 * qidx.length - sum;
+    dimScores[key] = Math.min(2, Math.max(0, Math.round(sum / qidx.length)));
   });
 
-  // 显示结果
-  document.getElementById("quiz").style.display="none";
-  document.getElementById("result").style.display="block";
-  document.getElementById("type").innerText=getType(dimScores);
+  const res = getType(dimScores);
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("type").innerText = res.code;
+  document.getElementById("brief").innerText = res.desc;
 
-  // 渲染15维度
-  const html=dimMap.map(({key,name})=>`
+  const html = dimMap.map(({ key, name }) => `
     <div class="dim-row">
       <span class="dim-name">${name}</span>
       <span class="dim-desc">${dimTexts[key][dimScores[key]]}</span>
     </div>
   `).join("");
-  document.getElementById("dimResults").innerHTML=html;
+  document.getElementById("dimResults").innerHTML = html;
 }
 
 render();
